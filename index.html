@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vocab Quest Pro - 500 Words</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  color: #f8fafc;
+  background: linear-gradient(135deg, #0b0d24, #1b2152, #0d1526);
+  padding: 16px;
+}
+.container { max-width: 720px; margin: 12px auto 40px; }
+header { text-align: center; margin-bottom: 18px; }
+header h1 {
+  font-size: 32px;
+  margin: 0 0 6px;
+  background: linear-gradient(90deg, #72e7ff, #c4a5ff, #ff9ee2);
+  -webkit-background-clip: text;
+  color: transparent;
+}
+header p { color: #bac4e7; margin: 0; font-size: 14px; }
+.level-badge {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(114, 231, 255, 0.14);
+  border: 1px solid rgba(114, 231, 255, 0.35);
+  color: #8eeeff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.stat, .card {
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.13);
+  border-radius: 16px;
+  padding: 14px;
+  backdrop-filter: blur(8px);
+}
+.stat { text-align: center; padding: 12px 6px; }
+.stat strong { display: block; font-size: 22px; color: #75e5ff; }
+.stat span { font-size: 11px; color: #c7cde7; letter-spacing: 0.4px; }
+.progress-bg {
+  height: 10px;
+  background: #27304d;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+#progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #62e8ff, #aa7bff, #ff7eb6);
+  transition: width 0.35s ease;
+}
+.filters {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.chip {
+  padding: 8px 13px;
+  border-radius: 99px;
+  border: 1px solid #49557d;
+  background: #1b2442;
+  color: #d8e0fa;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip.active {
+  background: linear-gradient(90deg, #6e83ff, #a16bff);
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.card { text-align: center; margin-bottom: 16px; padding: 20px; }
+.tag {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  color: #9beaff;
+  background: #253b60;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+#word { font-size: 38px; margin: 6px 0; letter-spacing: 0.5px; }
+#meaning { font-size: 22px; color: #d0bfff; margin: 10px 0; font-weight: 600; }
+#example { color: #d4d9ec; font-size: 14px; line-height: 1.5; }
+button, input, select { font: inherit; border-radius: 12px; }
+button {
+  border: none;
+  padding: 11px 15px;
+  cursor: pointer;
+  transition: transform 0.14s, opacity 0.14s;
+}
+button:hover { transform: translateY(-2px); }
+button:active { transform: scale(0.97); }
+button:disabled { cursor: default; transform: none; opacity: 0.9; }
+.primary {
+  background: linear-gradient(90deg, #6e83ff, #a16bff);
+  color: white;
+  font-weight: bold;
+}
+.secondary {
+  background: #26304f;
+  color: white;
+  border: 1px solid #49557d;
+}
+.danger {
+  background: #4e2235;
+  color: #ffd0de;
+  border: 1px solid #8a3855;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.section-title { margin: 22px 0 10px; font-size: 19px; color: #e2e8ff; }
+#question { font-size: 19px; line-height: 1.5; margin-top: 4px; }
+#options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.option {
+  text-align: left;
+  background: #202b4a;
+  color: white;
+  border: 1px solid #46537a;
+  padding: 13px;
+  font-size: 15px;
+}
+.option.correct { background: #155d3e; border-color: #46e6a0; }
+.option.wrong { background: #702d42; border-color: #ff849b; }
+#feedback, #typeFeedback { min-height: 28px; line-height: 1.5; margin-top: 12px; font-size: 15px; }
+#answer, #searchBox {
+  width: 100%;
+  padding: 13px 14px;
+  margin-top: 10px;
+  background: #101a34;
+  color: white;
+  border: 1px solid #59668d;
+  outline: none;
+}
+#answer:focus, #searchBox:focus { border-color: #80dfff; }
+.small { color: #b8c1dd; font-size: 13px; line-height: 1.5; }
+#wordList {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: 12px;
+  padding-right: 4px;
+}
+.saved-word {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #202b4a;
+  border: 1px solid #354166;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.hidden { display: none; }
+footer { text-align: center; color: #9ba8cb; font-size: 12px; margin-top: 24px; }
+@media (max-width: 520px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  #options { grid-template-columns: 1fr; }
+  #word { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>⚡ VOCAB QUEST PRO</h1>
+  <p>500 English Words • Quiz • Typing • Pronunciation • Auto-Save</p>
+  <div class="level-badge" id="levelBadge">🏅 Level 1: Beginner</div>
+</header>
+
+<div class="stats">
+  <div class="stat"><strong id="score">0</strong><span>POINTS</span></div>
+  <div class="stat"><strong id="streak">0</strong><span>STREAK</span></div>
+  <div class="stat"><strong id="bestStreak">0</strong><span>BEST STREAK</span></div>
+  <div class="stat"><strong id="learned">0/500</strong><span>LEARNED</span></div>
+</div>
+
+<div class="progress-bg"><div id="progress"></div></div>
+
+<div class="filters" id="categoryFilters">
+  <button class="chip active" onclick="setCategory('All', this)">All (500)</button>
+  <button class="chip" onclick="setCategory('Daily', this)">Daily Use</button>
+  <button class="chip" onclick="setCategory('Verbs', this)">Action Verbs</button>
+  <button class="chip" onclick="setCategory('Emotions', this)">Emotions & Traits</button>
+  <button class="chip" onclick="setCategory('Work', this)">Work & Study</button>
+  <button class="chip" onclick="setCategory('Advanced', this)">Advanced</button>
+</div>
+
+<div class="card">
+  <span class="tag" id="wordTag">📚 WORD CARD</span>
+  <h2 id="word">Loading...</h2>
+  <p id="meaning"></p>
+  <p id="example" class="small"></p>
+  <div class="actions">
+    <button class="secondary" onclick="speakWord()">🔊 Listen</button>
+    <button class="secondary" onclick="toggleMeaning()">👀 Show / Hide</button>
+    <button class="primary" onclick="nextWord()">Next Word →</button>
+  </div>
+</div>
+
+<h2 class="section-title">🎯 Challenge 1: Choose the meaning (+10 pts)</h2>
+<div class="card">
+  <p id="question"></p>
+  <div id="options"></div>
+  <p id="feedback" aria-live="polite"></p>
+  <div class="actions">
+    <button class="secondary" onclick="speakCurrentQuestion()">🔊 Hear Word</button>
+    <button class="primary" onclick="nextQuestion()">Next Question →</button>
+  </div>
+</div>
+
+<h2 class="section-title">✍️ Challenge 2: Type the English word (+15 pts)</h2>
+<div class="card">
+  <p id="typeQuestion"></p>
+  <input id="answer" placeholder="Type the English word here..." autocomplete="off">
+  <div class="actions">
+    <button class="primary" id="typeActionBtn" onclick="checkTypedAnswer()">Check Answer</button>
+    <button class="secondary" onclick="showHint()">Hint 💡</button>
+    <button class="secondary" onclick="nextTypedWord()">Skip →</button>
+  </div>
+  <p id="typeFeedback" aria-live="polite"></p>
+</div>
+
+<h2 class="section-title">⭐ Your Revision List (<span id="revCount">0</span>)</h2>
+<div class="card">
+  <input id="searchBox" placeholder="🔍 Search learned words (English or Hindi)..." oninput="renderRevisionList()">
+  <div id="wordList">
+    <p class="small">Start playing to save words here for revision!</p>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="danger" onclick="resetGame()">↻ Reset Progress</button>
+</div>
+
+<footer>Roz 10-15 naye words practice karo — 1 mahine mein English zabardast ho jayegi!</footer>
+</div>
+
+<script>
+// 500 Vocabulary Words: [English, Hindi Meaning, Category]
+const RAW_WORDS = [
+  // --- DAILY USE (100) ---
+  ["Ability","योग्यता","Daily"],["Absence","अनुपस्थिति","Daily"],["Accident","दुर्घटना","Daily"],["Account","खाता / विवरण","Daily"],["Advice","सलाह","Daily"],
+  ["Agree","सहमत होना","Daily"],["Ahead","आगे","Daily"],["Almost","लगभग","Daily"],["Alone","अकेला","Daily"],["Already","पहले से ही","Daily"],
+  ["Always","हमेशा","Daily"],["Amount","मात्रा / राशि","Daily"],["Answer","उत्तर","Daily"],["Anytime","किसी भी समय","Daily"],["Appear","दिखाई देना","Daily"],
+  ["Around","आस-पास","Daily"],["Arrive","पहुँचना","Daily"],["Attempt","प्रयास","Daily"],["Attention","ध्यान","Daily"],["Available","उपलब्ध","Daily"],
+  ["Average","औसत","Daily"],["Avoid","बचना / टालना","Daily"],["Awake","जागा हुआ","Daily"],["Away","दूर","Daily"],["Balance","संतुलन","Daily"],
+  ["Basic","बुनियादी","Daily"],["Because","क्योंकि","Daily"],["Before","पहले","Daily"],["Behind","पीछे","Daily"],["Believe","विश्वास करना","Daily"],
+  ["Benefit","लाभ / फायदा","Daily"],["Beside","बगल में","Daily"],["Between","बीच में","Daily"],["Beyond","से परे","Daily"],["Borrow","उधार लेना","Daily"],
+  ["Bright","चमकीला / होशियार","Daily"],["Budget","बजट","Daily"],["Busy","व्यस्त","Daily"],["Careful","सावधान","Daily"],["Cause","कारण","Daily"],
+  ["Certain","निश्चित","Daily"],["Chance","मौका","Daily"],["Change","बदलाव","Daily"],["Cheap","सस्ता","Daily"],["Choice","पसंद / विकल्प","Daily"],
+  ["Clear","साफ़ / स्पष्ट","Daily"],["Close","बंद / करीब","Daily"],["Common","आम / सामान्य","Daily"],["Compare","तुलना करना","Daily"],["Complete","पूरा","Daily"],
+  ["Condition","स्थिति / शर्त","Daily"],["Connect","जोड़ना","Daily"],["Control","नियंत्रण","Daily"],["Cost","कीमत / लागत","Daily"],["Crowd","भीड़","Daily"],
+  ["Daily","दैनिक / रोज़","Daily"],["Damage","नुकसान","Daily"],["Danger","खतरा","Daily"],["Decide","तय करना","Daily"],["Deep","गहरा","Daily"],
+  ["Delay","देरी","Daily"],["Demand","मांग","Daily"],["Depend","निर्भर होना","Daily"],["Detail","विवरण","Daily"],["Different","अलग","Daily"],
+  ["Difficult","कठिन","Daily"],["Direction","दिशा","Daily"],["Double","दोगुना","Daily"],["Early","जल्दी","Daily"],["Easy","आसान","Daily"],
+  ["Effort","प्रयास","Daily"],["Empty","खाली","Daily"],["Enough","पर्याप्त / काफी","Daily"],["Enter","प्रवेश करना","Daily"],["Equal","बराबर","Daily"],
+  ["Error","गलती","Daily"],["Essential","अत्यंत आवश्यक","Daily"],["Even","यहाँ तक कि / सम","Daily"],["Event","घटना / कार्यक्रम","Daily"],["Exact","सटीक","Daily"],
+  ["Example","उदाहरण","Daily"],["Except","के अलावा","Daily"],["Excuse","बहाना / माफ़ करना","Daily"],["Expensive","महंगा","Daily"],["Extra","अतिरिक्त","Daily"],
+  ["Fact","तथ्य / सच्चाई","Daily"],["Familiar","परिचित","Daily"],["Famous","प्रसिद्ध","Daily"],["Fault","दोष / गलती","Daily"],["Favorite","पसंदीदा","Daily"],
+  ["Finally","आखिरकार","Daily"],["Foreign","विदेशी","Daily"],["Forever","हमेशा के लिए","Daily"],["Forgive","माफ़ करना","Daily"],["Fresh","ताज़ा","Daily"],
+  ["Friendly","मित्रवत","Daily"],["Future","भविष्य","Daily"],["General","सामान्य","Daily"],["Gift","उपहार","Daily"],["Goal","लक्ष्य","Daily"],
+
+  // --- ACTION VERBS (100) ---
+  ["Accept","स्वीकार करना","Verbs"],["Achieve","हासिल करना","Verbs"],["Act","कार्य करना","Verbs"],["Adapt","ढालना / अनुकूल होना","Verbs"],["Add","जोड़ना","Verbs"],
+  ["Admire","प्रशंसा करना","Verbs"],["Admit","मान लेना","Verbs"],["Advise","सलाह देना","Verbs"],["Afford","खर्च उठाना","Verbs"],["Allow","अनुमति देना","Verbs"],
+  ["Announce","घोषणा करना","Verbs"],["Apologize","माफ़ी मांगना","Verbs"],["Apply","आवेदन करना","Verbs"],["Approve","मंज़ूरी देना","Verbs"],["Argue","बहस करना","Verbs"],
+  ["Arrange","व्यवस्थित करना","Verbs"],["Arrest","गिरफ्तार करना","Verbs"],["Ask","पूछना","Verbs"],["Assist","सहायता करना","Verbs"],["Attach","जोड़ना / संलग्न करना","Verbs"],
+  ["Attack","हमला करना","Verbs"],["Attend","शामिल होना","Verbs"],["Attract","आकर्षित करना","Verbs"],["Bake","सेंकना","Verbs"],["Behave","व्यवहार करना","Verbs"],
+  ["Blame","दोष देना","Verbs"],["Bloom","खिलना","Verbs"],["Breathe","सांस लेना","Verbs"],["Build","बनाना","Verbs"],["Calculate","गणना करना","Verbs"],
+  ["Cancel","रद्द करना","Verbs"],["Carry","ले जाना","Verbs"],["Celebrate","जश्न मनाना","Verbs"],["Challenge","चुनौती देना","Verbs"],["Chase","पीछा करना","Verbs"],
+  ["Choose","चुनना","Verbs"],["Claim","दावा करना","Verbs"],["Climb","चढ़ना","Verbs"],["Collect","इकट्ठा करना","Verbs"],["Combine","मिलाना","Verbs"],
+  ["Comfort","सांत्वना देना","Verbs"],["Communicate","संवाद करना","Verbs"],["Compete","मुकाबला करना","Verbs"],["Complain","शिकायत करना","Verbs"],["Concentrate","ध्यान केंद्रित करना","Verbs"],
+  ["Confirm","पुष्टि करना","Verbs"],["Consider","विचार करना","Verbs"],["Continue","जारी रखना","Verbs"],["Contribute","योगदान देना","Verbs"],["Convince","मनाना / समझाना","Verbs"],
+  ["Create","बनाना / सृजन करना","Verbs"],["Criticize","आलोचना करना","Verbs"],["Cure","इलाज करना","Verbs"],["Defend","रक्षा करना","Verbs"],["Deliver","पहुँचाना","Verbs"],
+  ["Deny","मना करना / नकारना","Verbs"],["Describe","वर्णन करना","Verbs"],["Deserve","लायक होना","Verbs"],["Destroy","नष्ट करना","Verbs"],["Develop","विकसित करना","Verbs"],
+  ["Discover","खोज करना","Verbs"],["Discuss","चर्चा करना","Verbs"],["Disturb","परेशान करना","Verbs"],["Divide","बांटना","Verbs"],["Doubt","संदेह करना","Verbs"],
+  ["Earn","कमाना","Verbs"],["Educate","शिक्षित करना","Verbs"],["Encourage","प्रोत्साहित करना","Verbs"],["Enjoy","आनंद लेना","Verbs"],["Escape","बच निकलना","Verbs"],
+  ["Examine","जांचना","Verbs"],["Expand","फैलाना / विस्तार करना","Verbs"],["Expect","उम्मीद करना","Verbs"],["Explain","समझाना","Verbs"],["Explore","खोजना / घूमना","Verbs"],
+  ["Express","व्यक्त करना","Verbs"],["Fix","ठीक करना","Verbs"],["Follow","पीछा करना / पालन करना","Verbs"],["Force","मजबूर करना","Verbs"],["Forget","भूलना","Verbs"],
+  ["Gather","इकट्ठा होना","Verbs"],["Guess","अंदाज़ा लगाना","Verbs"],["Guide","मार्गदर्शन करना","Verbs"],["Handle","संभालना","Verbs"],["Hesitate","झिझकना","Verbs"],
+  ["Hide","छिपाना","Verbs"],["Hope","आशा करना","Verbs"],["Hurt","चोट पहुँचाना","Verbs"],["Ignore","नज़रअंदाज़ करना","Verbs"],["Imagine","कल्पना करना","Verbs"],
+  ["Improve","सुधारना","Verbs"],["Include","शामिल करना","Verbs"],["Increase","बढ़ाना","Verbs"],["Inform","सूचित करना","Verbs"],["Inspire","प्रेरित करना","Verbs"],
+  ["Interrupt","टोकना","Verbs"],["Invent","आविष्कार करना","Verbs"],["Invite","आमंत्रित करना","Verbs"],["Lead","नेतृत्व करना","Verbs"],["Learn","सीखना","Verbs"],
+
+  // --- EMOTIONS & TRAITS (100) ---
+  ["Afraid","डरा हुआ","Emotions"],["Aggressive","आक्रामक","Emotions"],["Amazed","आश्चर्यचकित","Emotions"],["Ambitious","महत्वाकांक्षी","Emotions"],["Angry","गुस्से में","Emotions"],
+  ["Anxious","चिंतित","Emotions"],["Arrogant","घमंडी","Emotions"],["Ashamed","शर्मिंदा","Emotions"],["Bold","निडर","Emotions"],["Bored","ऊबा हुआ","Emotions"],
+  ["Brave","बहादुर","Emotions"],["Calm","शांत","Emotions"],["Caring","देखभाल करने वाला","Emotions"],["Cautious","सतर्क","Emotions"],["Charming","आकर्षक","Emotions"],
+  ["Cheerful","हंसमुख","Emotions"],["Clever","चतुर","Emotions"],["Clumsy","अनाड़ी","Emotions"],["Confident","आत्मविश्वासी","Emotions"],["Confused","भ्रमित / उलझा हुआ","Emotions"],
+  ["Courageous","साहसी","Emotions"],["Creative","रचनात्मक","Emotions"],["Cruel","क्रूर","Emotions"],["Curious","जिज्ञासु","Emotions"],["Delighted","अत्यंत प्रसन्न","Emotions"],
+  ["Depressed","उदास / निराश","Emotions"],["Determined","दृढ़ निश्चयी","Emotions"],["Disappointed","निराश","Emotions"],["Disciplined","अनुशासित","Emotions"],["Dishonest","बेईमान","Emotions"],
+  ["Eager","उत्सुक","Emotions"],["Embarrassed","लज्जित","Emotions"],["Emotional","भावुक","Emotions"],["Energetic","ऊर्जावान","Emotions"],["Envious","ईर्ष्यालु","Emotions"],
+  ["Excited","उत्साहित","Emotions"],["Exhausted","बहुत थका हुआ","Emotions"],["Faithful","वफादार","Emotions"],["Fearless","निडर","Emotions"],["Flexible","लचीला","Emotions"],
+  ["Foolish","मूर्ख","Emotions"],["Frustrated","हताश","Emotions"],["Furious","अत्यधिक क्रोधित","Emotions"],["Generous","उदार","Emotions"],["Gentle","कोमल / विनम्र","Emotions"],
+  ["Genuine","असली / सच्चा","Emotions"],["Gloomy","उदास / अंधेरा","Emotions"],["Grateful","आभारी","Emotions"],["Greedy","लालची","Emotions"],["Guilty","दोषी","Emotions"],
+  ["Happy","खुश","Emotions"],["Hardworking","मेहनती","Emotions"],["Harsh","कठोर","Emotions"],["Helpful","मददगार","Emotions"],["Helpless","लाचार","Emotions"],
+  ["Honest","ईमानदार","Emotions"],["Hopeful","आशावादी","Emotions"],["Hopeless","निराश","Emotions"],["Humble","विनम्र","Emotions"],["Hungry","भूखा","Emotions"],
+  ["Impatient","अधीर / बेसब्र","Emotions"],["Independent","स्वतंत्र","Emotions"],["Innocent","निर्दोष / मासूम","Emotions"],["Intelligent","बुद्धिमान","Emotions"],["Jealous","जलने वाला / ईर्ष्यालु","Emotions"],
+  ["Joyful","आनंदमय","Emotions"],["Kind","दयालु","Emotions"],["Lazy","आलसी","Emotions"],["Lonely","अकेला","Emotions"],["Loyal","वफादार","Emotions"],
+  ["Mature","परिपक्व","Emotions"],["Merciful","दयावान","Emotions"],["Miserable","दयनीय / दुखी","Emotions"],["Modest","विनम्र / सादा","Emotions"],["Moody","बदलते मिजाज वाला","Emotions"],
+  ["Nervous","घबराया हुआ","Emotions"],["Obedient","आज्ञाकारी","Emotions"],["Optimistic","आशावादी","Emotions"],["Patient","धैर्यवान","Emotions"],["Peaceful","शांतिपूर्ण","Emotions"],
+  ["Pessimistic","निराशावादी","Emotions"],["Polite","विनम्र","Emotions"],["Positive","सकारात्मक","Emotions"],["Proud","गर्वित","Emotions"],["Quiet","चुप / शांत","Emotions"],
+  ["Reliable","भरोसेमंद","Emotions"],["Relieved","राहत महसूस करना","Emotions"],["Reluctant","अनिच्छुक","Emotions"],["Resilient","मुश्किलों से उबरने वाला","Emotions"],["Respectful","सम्मानजनक","Emotions"],
+  ["Responsible","ज़िम्मेदार","Emotions"],["Rude","असभ्य / बदतमीज़","Emotions"],["Selfish","स्वार्थी","Emotions"],["Sensitive","संवेदनशील","Emotions"],["Serious","गंभीर","Emotions"],
+  ["Shy","शर्मीला","Emotions"],["Sincere","सच्चा / निष्ठावान","Emotions"],["Smart","समझदार / होशियार","Emotions"],["Stubborn","ज़िद्दी","Emotions"],["Thankful","कृतज्ञ / शुक्रगुज़ार","Emotions"],
+
+  // --- WORK & STUDY (100) ---
+  ["Academy","अकादमी / संस्थान","Work"],["Access","पहुँच","Work"],["Accuracy","सटीकता","Work"],["Acquire","प्राप्त करना","Work"],["Agenda","कार्यसूची","Work"],
+  ["Analysis","विश्लेषण","Work"],["Annual","वार्षिक","Work"],["Applicant","आवेदक","Work"],["Appointment","नियुक्ति / मुलाकात","Work"],["Approach","दृष्टिकोण / तरीका","Work"],
+  ["Asset","संपत्ति / गुण","Work"],["Assignment","कार्य / होमवर्क","Work"],["Authority","अधिकार / सत्ता","Work"],["Background","पृष्ठभूमि","Work"],["Bonus","बोनस / अतिरिक्त लाभ","Work"],
+  ["Branch","शाखा","Work"],["Brand","ब्रांड / पहचान","Work"],["Candidate","उम्मीदवार","Work"],["Career","करियर / पेशा","Work"],["Category","श्रेणी","Work"],
+  ["Certificate","प्रमाणपत्र","Work"],["Client","ग्राहक","Work"],["Colleague","सहकर्मी","Work"],["Commission","कमीशन","Work"],["Committee","समिति","Work"],
+  ["Company","कंपनी","Work"],["Concept","अवधारणा / विचार","Work"],["Conclusion","निष्कर्ष","Work"],["Conference","सम्मेलन","Work"],["Conflict","विवाद / टकराव","Work"],
+  ["Contract","अनुबंध / समझौता","Work"],["Course","पाठ्यक्रम","Work"],["Culture","संस्कृति","Work"],["Customer","ग्राहक","Work"],["Data","डेटा / आंकड़े","Work"],
+  ["Deadline","अंतिम समय-सीमा","Work"],["Deal","सौदा","Work"],["Debate","बहस / वाद-विवाद","Work"],["Degree","उपाधि / डिग्री","Work"],["Department","विभाग","Work"],
+  ["Design","डिज़ाइन / रूपरेखा","Work"],["Document","दस्तावेज़","Work"],["Duty","कर्तव्य","Work"],["Economy","अर्थव्यवस्था","Work"],["Education","शिक्षा","Work"],
+  ["Employee","कर्मचारी","Work"],["Employer","नियोक्ता / मालिक","Work"],["Energy","ऊर्जा","Work"],["Environment","पर्यावरण / माहौल","Work"],["Equipment","उपकरण","Work"],
+  ["Evidence","सबूत","Work"],["Exam","परीक्षा","Work"],["Experience","अनुभव","Work"],["Expert","विशेषज्ञ","Work"],["Facility","सुविधा","Work"],
+  ["Factor","कारक / वजह","Work"],["Failure","असफलता","Work"],["Feedback","प्रतिक्रिया / सुझाव","Work"],["Finance","वित्त / पैसा","Work"],["Focus","ध्यान केंद्रित करना","Work"],
+  ["Format","प्रारूप","Work"],["Formula","सूत्र","Work"],["Growth","विकास / वृद्धि","Work"],["Habit","आदत","Work"],["Income","आय / आमदनी","Work"],
+  ["Industry","उद्योग","Work"],["Information","जानकारी","Work"],["Initiative","पहल","Work"],["Innovation","नवाचार / नई खोज","Work"],["Interview","साक्षात्कार","Work"],
+  ["Investment","निवेश","Work"],["Issue","मुद्दा / समस्या","Work"],["Knowledge","ज्ञान","Work"],["Launch","शुरुआत करना","Work"],["Leader","नेता","Work"],
+  ["Lecture","व्याख्यान / क्लास","Work"],["Lesson","पाठ / सबक","Work"],["Level","स्तर","Work"],["License","लाइसेंस / अनुमति","Work"],["Logic","तर्क","Work"],
+  ["Management","प्रबंधन","Work"],["Market","बाज़ार","Work"],["Meeting","बैठक","Work"],["Memory","याददाश्त","Work"],["Method","तरीका / विधि","Work"],
+  ["Mission","उद्देश्य / मिशन","Work"],["Mistake","गलती","Work"],["Network","नेटवर्क / संपर्क","Work"],["Notice","सूचना","Work"],["Objective","उद्देश्य","Work"],
+  ["Opportunity","अवसर / मौका","Work"],["Option","विकल्प","Work"],["Organization","संगठन","Work"],["Outcome","परिणाम / नतीजा","Work"],["Output","उत्पादन / नतीजा","Work"],
+  ["Performance","प्रदर्शन","Work"],["Permission","अनुमति","Work"],["Plan","योजना","Work"],["Policy","नीति","Work"],["Practice","अभ्यास","Work"],
+
+  // --- ADVANCED & POWERFUL (100) ---
+  ["Abandon","छोड़ देना","Advanced"],["Abundant","भरपूर / प्रचुर","Advanced"],["Acknowledge","स्वीकार करना","Advanced"],["Adequate","पर्याप्त","Advanced"],["Adversity","विपरीत परिस्थिति","Advanced"],
+  ["Advocate","समर्थन करना","Advanced"],["Ambiguous","अस्पष्ट / दो अर्थ वाला","Advanced"],["Amplify","बढ़ाना / तेज करना","Advanced"],["Anticipate","पूर्वानुमान लगाना","Advanced"],["Apparent","स्पष्ट / जाहिर","Advanced"],
+  ["Appreciate","सराहना करना","Advanced"],["Arbitrary","मनमाना","Advanced"],["Articulate","स्पष्ट बोलना","Advanced"],["Authentic","असली / प्रामाणिक","Advanced"],["Beneficial","लाभदायक","Advanced"],
+  ["Breakthrough","बड़ी सफलता / खोज","Advanced"],["Capable","सक्षम","Advanced"],["Catalyst","प्रेरक / तेज़ करने वाला","Advanced"],["Coherent","सुसंगत / स्पष्ट","Advanced"],["Collaborate","मिलकर काम करना","Advanced"],
+  ["Compelling","प्रभावशाली","Advanced"],["Comprehensive","व्यापक / विस्तृत","Advanced"],["Compromise","समझौता करना","Advanced"],["Consequence","परिणाम","Advanced"],["Consistent","निरंतर / एक जैसा","Advanced"],
+  ["Constantly","लगातार","Advanced"],["Controversial","विवादास्पद","Advanced"],["Crucial","अत्यंत महत्वपूर्ण","Advanced"],["Curiosity","जिज्ञासा","Advanced"],["Decline","गिरावट / मना करना","Advanced"],
+  ["Dedicate","समर्पित करना","Advanced"],["Definite","निश्चित","Advanced"],["Deliberate","जानबूझकर किया गया","Advanced"],["Demonstrate","प्रदर्शित करना","Advanced"],["Desperate","बेताब / हताश","Advanced"],
+  ["Deteriorate","बिगड़ना","Advanced"],["Devote","समर्पित करना","Advanced"],["Dilemma","दुविधा","Advanced"],["Diminish","कम होना","Advanced"],["Diverse","विविध / अलग-अलग","Advanced"],
+  ["Dominant","प्रभावशाली / प्रमुख","Advanced"],["Drastic","कठोर / भारी","Advanced"],["Efficient","कुशल / असरदार","Advanced"],["Elaborate","विस्तार से बताना","Advanced"],["Eliminate","हटाना / खत्म करना","Advanced"],
+  ["Emerge","उभरना / सामने आना","Advanced"],["Emphasize","ज़ोर देना","Advanced"],["Encounter","सामना होना","Advanced"],["Endure","सहन करना","Advanced"],["Enhance","बेहतर बनाना","Advanced"],
+  ["Enormous","बहुत विशाल","Advanced"],["Enthusiasm","उत्साह / जोश","Advanced"],["Evaluate","मूल्यांकन करना","Advanced"],["Eventually","आखिरकार","Advanced"],["Evolve","विकसित होना","Advanced"],
+  ["Exaggerate","बढ़ा-चढ़ाकर कहना","Advanced"],["Exceed","से अधिक होना","Advanced"],["Exception","अपवाद","Advanced"],["Exhaust","थका देना","Advanced"],["Explicit","साफ़ और स्पष्ट","Advanced"],
+  ["Fierce","भयंकर / तीव्र","Advanced"],["Flourish","फलना-फूलना","Advanced"],["Fluctuate","उतार-चढ़ाव होना","Advanced"],["Fundamental","मौलिक / बुनियादी","Advanced"],["Gradual","धीरे-धीरे होने वाला","Advanced"],
+  ["Hazard","खतरा / जोखिम","Advanced"],["Hierarchy","पदानुक्रम","Advanced"],["Hinder","बाधा डालना","Advanced"],["Hypothesis","परिकल्पना","Advanced"],["Identical","बिल्कुल एक जैसा","Advanced"],
+  ["Illuminate","रोशन करना / समझाना","Advanced"],["Immense","विशाल / अपार","Advanced"],["Impact","प्रभाव","Advanced"],["Implement","लागू करना","Advanced"],["Imply","संकेत देना","Advanced"],
+  ["Inevitable","अटल / जो होकर रहे","Advanced"],["Influence","प्रभाव डालना","Advanced"],["Inherent","जन्मजात / स्वाभाविक","Advanced"],["Insight","गहरी समझ","Advanced"],["Integrity","ईमानदारी / अखंडता","Advanced"],
+  ["Intense","तीव्र / गहरा","Advanced"],["Interpret","व्याख्या करना","Advanced"],["Intimidate","डराना / धमकाना","Advanced"],["Justify","सही ठहराना","Advanced"],["Legacy","विरासत","Advanced"],
+  ["Legitimate","वैध / जायज़","Advanced"],["Magnitude","विशालता / परिमाण","Advanced"],["Mandatory","अनिवार्य","Advanced"],["Manipulate","चालाकी से प्रभावित करना","Advanced"],["Momentum","गति / रफ़्तार","Advanced"],
+  ["Mutual","आपसी","Advanced"],["Neglect","अनदेखा करना","Advanced"],["Notable","उल्लेखनीय","Advanced"],["Obvious","स्पष्ट / ज़ाहिर","Advanced"],["Overcome","काबू पाना","Advanced"],
+  ["Overwhelm","अभिभूत कर देना","Advanced"],["Persevere","डटे रहना","Advanced"],["Perspective","नज़रिया","Advanced"],["Precious","कीमती","Advanced"],["Priority","प्राथमिकता","Advanced"]
+];
+
+const words = RAW_WORDS.map(([word, meaning, category], idx) => ({
+  id: idx, word, meaning, category
+}));
+
+const STORAGE_KEY = "vocab_quest_pro_v2";
+let state = {
+  score: 0,
+  streak: 0,
+  bestStreak: 0,
+  learned: []
+};
+
+let activeCategory = "All";
+let currentWordIdx = 0;
+let questionWordObj = null;
+let typedWordObj = null;
+let meaningVisible = true;
+let questionLocked = false;
+let typedChecked = false;
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && Array.isArray(saved.learned)) state = saved;
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+function getPool() {
+  return activeCategory === "All"
+    ? words
+    : words.filter(w => w.category === activeCategory);
+}
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function getLevel(pts) {
+  if (pts >= 2000) return "🏆 Level 6: English Master";
+  if (pts >= 1000) return "💎 Level 5: Vocab Pro";
+  if (pts >= 500)  return "🔥 Level 4: Confident Speaker";
+  if (pts >= 250)  return "🚀 Level 3: Word Builder";
+  if (pts >= 80)   return "📘 Level 2: Learner";
+  return "🏅 Level 1: Beginner";
+}
+
+function updateStats() {
+  const learnedCount = state.learned.length;
+  document.getElementById("score").textContent = state.score;
+  document.getElementById("streak").textContent = state.streak;
+  document.getElementById("bestStreak").textContent = state.bestStreak;
+  document.getElementById("learned").textContent = `${learnedCount}/${words.length}`;
+  document.getElementById("revCount").textContent = learnedCount;
+  document.getElementById("levelBadge").textContent = getLevel(state.score);
+  document.getElementById("progress").style.width =
+    Math.min(100, (learnedCount / words.length) * 100).toFixed(1) + "%";
+  saveState();
+}
+
+function markLearned(id) {
+  if (!state.learned.includes(id)) {
+    state.learned.push(id);
+    renderRevisionList();
+  }
+  updateStats();
+}
+
+function speakText(text) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 0.92;
+  window.speechSynthesis.speak(u);
+}
+
+function speakWord() {
+  const pool = getPool();
+  const item = pool[currentWordIdx % pool.length];
+  if (item) speakText(item.word);
+}
+
+function speakCurrentQuestion() {
+  if (questionWordObj) speakText(questionWordObj.word);
+}
+
+function setCategory(cat, btn) {
+  activeCategory = cat;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  btn.classList.add("active");
+  currentWordIdx = 0;
+  renderWord();
+  nextQuestion();
+  nextTypedWord();
+}
+
+function renderWord() {
+  const pool = getPool();
+  const item = pool[currentWordIdx % pool.length];
+  document.getElementById("wordTag").textContent = `📚 ${item.category.toUpperCase()} • ${currentWordIdx % pool.length + 1}/${pool.length}`;
+  document.getElementById("word").textContent = item.word;
+  document.getElementById("meaning").textContent = item.meaning;
+  document.getElementById("meaning").classList.toggle("hidden", !meaningVisible);
+  document.getElementById("example").textContent =
+    `💡 Sentence idea: Try making a sentence using "${item.word}" today!`;
+}
+
+function toggleMeaning() {
+  meaningVisible = !meaningVisible;
+  document.getElementById("meaning").classList.toggle("hidden", !meaningVisible);
+}
+
+function nextWord() {
+  const pool = getPool();
+  currentWordIdx = (currentWordIdx + 1) % pool.length;
+  meaningVisible = true;
+  renderWord();
+}
+
+function nextQuestion() {
+  const pool = getPool();
+  questionWordObj = pool[Math.floor(Math.random() * pool.length)];
+  questionLocked = false;
+  document.getElementById("question").textContent =
+    `What does "${questionWordObj.word}" mean?`;
+  document.getElementById("feedback").textContent = "";
+
+  const wrongs = shuffle(words.filter(w => w.id !== questionWordObj.id)).slice(0, 3);
+  const choices = shuffle([questionWordObj, ...wrongs]);
+  const box = document.getElementById("options");
+  box.innerHTML = "";
+
+  choices.forEach(opt => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.textContent = opt.meaning;
+    b.onclick = () => checkChoice(opt, b);
+    box.appendChild(b);
+  });
+}
+
+function checkChoice(opt, btn) {
+  if (questionLocked) return;
+  questionLocked = true;
+  const feedback = document.getElementById("feedback");
+  const all = document.querySelectorAll(".option");
+  all.forEach(b => b.disabled = true);
+
+  if (opt.id === questionWordObj.id) {
+    btn.classList.add("correct");
+    feedback.textContent = `✅ Sahi! "${questionWordObj.word}" = ${questionWordObj.meaning}. +10 points!`;
+    state.score += 10;
+    state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    markLearned(questionWordObj.id);
+  } else {
+    btn.classList.add("wrong");
+    all.forEach(b => {
+      if (b.textContent === questionWordObj.meaning) b.classList.add("correct");
+    });
+    feedback.textContent = `❌ Galat! Correct meaning: ${questionWordObj.meaning}`;
+    state.streak = 0;
+    updateStats();
+  }
+}
+
+function nextTypedWord() {
+  const pool = getPool();
+  typedWordObj = pool[Math.floor(Math.random() * pool.length)];
+  typedChecked = false;
+  document.getElementById("typeQuestion").textContent =
+    `Hindi meaning: "${typedWordObj.meaning}" (${typedWordObj.category})`;
+  document.getElementById("answer").value = "";
+  document.getElementById("typeFeedback").textContent = "";
+  document.getElementById("typeActionBtn").textContent = "Check Answer";
+}
+
+function checkTypedAnswer() {
+  if (typedChecked) {
+    nextTypedWord();
+    return;
+  }
+  const ans = document.getElementById("answer").value.trim().toLowerCase();
+  const feedback = document.getElementById("typeFeedback");
+  if (!ans) {
+    feedback.textContent = "✍️ Pehle answer type karo!";
+    return;
+  }
+  typedChecked = true;
+  if (ans === typedWordObj.word.toLowerCase()) {
+    feedback.textContent = `🎉 Superb! Correct spelling "${typedWordObj.word}"! +15 points!`;
+    state.score += 15;
+    state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    markLearned(typedWordObj.id);
+  } else {
+    feedback.textContent = `❌ Sahi word hai: "${typedWordObj.word}". Revise kar lo!`;
+    state.streak = 0;
+    updateStats();
+  }
+  document.getElementById("typeActionBtn").textContent = "Next Word →";
+}
+
+function showHint() {
+  if (!typedWordObj) return;
+  const w = typedWordObj.word;
+  document.getElementById("typeFeedback").textContent =
+    `💡 Hint: "${w[0]}" se shuru, "${w[w.length - 1]}" par khatam (${w.length} letters).`;
+}
+
+function renderRevisionList() {
+  const q = document.getElementById("searchBox").value.trim().toLowerCase();
+  const list = document.getElementById("wordList");
+  const items = state.learned
+    .map(id => words[id])
+    .filter(Boolean)
+    .filter(w => !q || w.word.toLowerCase().includes(q) || w.meaning.toLowerCase().includes(q))
+    .reverse();
+
+  if (items.length === 0) {
+    list.innerHTML = `<p class="small">${q ? "Koi matching word nahi mila." : "Start playing to save words here for revision!"}</p>`;
+    return;
+  }
+
+  list.innerHTML = "";
+  items.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "saved-word";
+    row.innerHTML = `<div><strong>${item.word}</strong> <span class="small">(${item.category})</span><div class="small">${item.meaning}</div></div>`;
+    const sp = document.createElement("button");
+    sp.className = "secondary";
+    sp.textContent = "🔊";
+    sp.style.padding = "6px 10px";
+    sp.onclick = () => speakText(item.word);
+    row.appendChild(sp);
+    list.appendChild(row);
+  });
+}
+
+function resetGame() {
+  if (!confirm("Kya tum saara score aur revision list reset karna chahte ho?")) return;
+  state = { score: 0, streak: 0, bestStreak: 0, learned: [] };
+  saveState();
+  currentWordIdx = 0;
+  meaningVisible = true;
+  renderWord();
+  updateStats();
+  renderRevisionList();
+  nextQuestion();
+  nextTypedWord();
+}
+
+document.getElementById("answer").addEventListener("keydown", e => {
+  if (e.key === "Enter") checkTypedAnswer();
+});
+
+loadState();
+updateStats();
+renderWord();
+renderRevisionList();
+nextQuestion();
+nextTypedWord();
+</script>
+</body>
+</html>
